@@ -56,6 +56,7 @@ article .head{background:#eee5d5;padding:15px 17px}
 .tick{width:45px;height:45px;padding:0;display:grid;place-items:center;background:transparent;border:none}
 .tick:before{content:"";width:29px;height:29px;border-radius:9px;border:2px solid #b8ac95;background:#fff}
 .tick[aria-checked=true]:before{content:"✓";color:white;background:var(--pine);border-color:var(--pine);font-size:22px;line-height:29px}
+.tick.other:before{content:"✓";color:#646b70;background:#e6e8ea;border-color:#adb3b7;font-size:22px;line-height:29px}
 .checked{color:var(--pine)}
 .actions{margin:16px 0;flex-wrap:wrap}
 .danger,#error{color:#933b26}
@@ -90,7 +91,7 @@ nav{gap:0}nav button{flex:auto;font-size:clamp(12px,3.5vw,15px);padding:12px 0}
 <div id="progress"><div class="head"><span>全体の進み具合</span><strong id="total"></strong></div><div class="track"><div id="bar"></div></div></div>
 <nav aria-label="表示切替"></nav>
 <div class="filters"></div>
-<p id="hint" class="muted" style="margin-bottom:12px">右のチェック欄は自分用です。誰かが確認した備品には名前と時刻が表示されます。</p>
+<p id="hint" class="muted" style="margin-bottom:12px">空欄は未確認、グレーの✓は他の人が確認済み、緑の✓は自分が確認済みです。グレーの✓を押すと自分の名前も加わります。</p>
 <div class="actions" id="manage"></div>
 <div id="cards"></div>
 </section>
@@ -306,9 +307,10 @@ function render(){
  line.classList.add('checked');
  desc.append(el('small',r.marks.map(m=>m.name+' '+m.time.slice(-5)+(m.waiting?'（未送信）':'')).join('、')));
  }
- const tick=button('',()=>toggle(r,!mine),'tick');
+ const other=!mine&&r.marks.length>0;
+ const tick=button('',()=>toggle(r,!mine),other?'tick other':'tick');
  tick.setAttribute('role','checkbox');tick.setAttribute('aria-checked',String(mine));
- tick.setAttribute('aria-label',b.name+' '+i.name+' 自分のチェック');tick.disabled=!user;
+ tick.setAttribute('aria-label',b.name+' '+i.name+(other?' 他の人が確認済み。':' ')+'自分のチェック');tick.disabled=!user;
  line.append(el('span',r.qty+' '+i.unit,'qty'),tick);
  }
  card.append(line);
